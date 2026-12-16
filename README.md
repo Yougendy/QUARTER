@@ -1,5 +1,9 @@
 # QUARTER — 15-Minute Crypto Signal Research Dashboard
 
+## About the project
+
+QUARTER was a week-long personal passion project by Yougendy Mauricette, developed in collaboration with OpenAI Codex. I used AI-assisted development to explore real-time market data, technical indicators, predictive research, and interactive dashboard design. This project is an experimental research tool, not a live trading system or a claim of proven profitability.
+
 ## v1.7 — Automatically follow contracts, estimate target-side outcomes using time left
 
 **This version directly addresses two requests:** (1) the 15-minute YES/NO scenario must consider the target, time remaining, and expected move rather than blindly mirroring trend; (2) contract IDs and reference estimates should roll automatically, without manually entering each new 15-minute window.
