@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUARTER / Crypto Signal Research</title><link rel="stylesheet" href="/style.css">
+<script defer src="https://unpkg.com/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<script defer src="/app.js?v=1.7.0"></script></head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand"><div class="brand-glyph">◩</div><div><strong>QUARTER<span class="brand-dot">.</span></strong><small>CRYPTO SIGNAL RESEARCH</small></div></div>
+  <div class="top-meta"><span id="modeTag" class="mode-pill">CONNECTING</span><span class="provider-desktop" id="providerTag">Coinbase Exchange</span><span class="separator"></span><span id="lastUpdate">Awaiting stream</span><span id="clock" class="clock"></span></div>
+  <div class="top-actions"><button id="alertToggle" class="ghost small">🔕 Alerts off</button><button id="settingsToggle" class="ghost small">⚙ Settings</button></div>
+</header>
+<main>
+  <div class="page-heading"><div><div class="eyebrow">LIVE MARKET INTELLIGENCE <span class="dot-divider">/</span> 15-MINUTE OUTCOMES</div><h1>Signal Overview<span class="h1-punct">_</span></h1><p>Four markets. One decision window. Transparent, read-only directional evidence.</p></div><div class="heading-right"><span class="tiny-label">SYSTEM STATUS</span><div id="systemStatus" class="system-status"><span class="pulse"></span>Initializing market feeds</div></div></div>
+  <div id="modeNotice" class="notice" hidden></div>
+  <div id="feedNotice" class="warning-strip" hidden></div>
+  <section id="cards" class="asset-grid" aria-label="Crypto asset signals"></section>
+  <section class="panel target-panel" aria-label="Automatic market windows and target-aware scenarios">
+    <div class="panel-header target-heading">
+      <div><div class="eyebrow">AUTO-ROLLOVER / CONTRACT TARGET + TIME LEFT</div>
+        <h2>15M Target Radar <span class="scalp-new">v1.7</span></h2>
+        <p>Automatically follows Kalshi BTC, ETH, SOL and XRP 15-minute contracts. Coinbase opening-minute references are <strong>proxies, not official CF Benchmarks limits</strong>.</p>
+      </div><span class="scalp-stage-pill">Market-side scenario · not calibrated</span>
+    </div>
+    <div id="targetForecastGrid" class="target-forecast-grid"></div>
+    <p class="target-disclaimer">An UP/DOWN target-side outlook considers time remaining, distance from the reference and expected price movement. A Coinbase-based proxy can differ from Kalshi's actual opening/closing CF Benchmarks averages. Official settlement call stays WAIT without verified official reference data. No trades are placed.</p>
+  </section>
+  <section class="panel scalp-panel" aria-label="Scalp radar and position tracker">
+    <div class="panel-header scalp-heading">
+      <div><div class="eyebrow">EARLY SIGNAL LAB <span class="dot-divider">/</span> 5–15 SECOND MOMENTUM</div>
+      <h2>Scalp Radar <span class="scalp-new">v1.4 RULES</span></h2>
+      <p>Spot the first shift before slower EMAs agree. Scouting signals are experimental, not a proven trade edge.</p></div>
+      <div class="scalp-legend"><span class="scalp-stage-pill">5s → 15s · fast display</span><small>Kalshi REST snapshots ≈2s (subject to rate limits)</small></div>
+    </div>
+    <div id="scalpCards" class="scalp-card-grid"></div>
+    <div class="scalp-detail-grid">
+      <div class="scalp-diagnostics">
+        <div class="tiny-label">EARLY PRICE-MOVE RESEARCH • <span id="scalpSelected">BTC</span></div>
+        <div id="scalpSummary" class="scalp-summary">Waiting for enough real ticks…</div>
+      </div>
+      <div class="scalp-position">
+        <div class="tiny-label">MANUAL KALSHI POSITION WATCH • DOES NOT PLACE ORDERS</div>
+        <div id="scalpLiveQuotes" class="scalp-quotes"></div>
+        <form id="scalpTrackForm" class="scalp-form">
+          <label>Side<select id="scalpSide"><option value="YES">YES</option><option value="NO">NO</option></select></label>
+          <label>Actual entry (¢)<input id="scalpEntry" type="number" step="0.1" min="0.1" max="99.9" placeholder="e.g. 42" required></label>
+          <label>Contracts<input id="scalpQty" type="number" min="1" max="100000" step="1" value="10" required></label>
+          <label>Take-profit change (¢)<input id="scalpTp" type="number" step="0.1" min="0.1" value="5" required></label>
+          <label>Stop-watch change (¢)<input id="scalpSl" type="number" step="0.1" min="0.1" value="3" required></label>
+          <label>Known total round-trip fees (¢/contract; optional)<input id="scalpFees" type="number" step="0.01" min="0" placeholder="Not estimated"></label>
+          <div class="scalp-form-actions"><button id="scalpUseAsk" type="button" class="outline small">Use current ask</button><button type="submit" class="primary small">Track manual entry</button></div>
+        </form>
+        <div id="scalpPositionStatus" class="scalp-position-status"></div>
+      </div>
+    </div>
+    <div id="scalpProof" class="scalp-proof">Forward-testing starts when LIVE signals are recorded. No accuracy or profitability claims yet.</div>
+    <div class="scalp-disclaimer">QUARTER does not see your Kalshi account, trade, or automatically sell. Buy at the ask, cash out near an available bid only if liquidity is sufficient. Displayed P&amp;L is before fees unless you supply them. A 5–15s signal can be wrong and may disappear before you can act. <strong>Early ≠ profitable.</strong></div>
+  </section>
+  <section class="panel learning-panel" aria-label="Adaptive forward learning and early price forecasts">
+    <div class="panel-header learning-heading">
+      <div><div class="eyebrow">ADAPTIVE RESEARCH <span class="dot-divider">/</span> FORWARD-ONLY LABELS</div>
+      <h2>Early Forecast Lab <span class="scalp-new">v1.4</span></h2>
+      <p>Freeze features now → observe 15s / 30s / 60s later → retrain on older data → test on later unseen windows.</p></div>
+      <div id="learningStatus" class="scalp-stage-pill">COLLECTING</div>
+    </div>
+    <div id="learningMeta" class="learning-meta">Warming up. History and model versions survive restart in SQLite.</div>
+    <div id="learningTiles" class="learning-tiles"><div class="learning-blank">Waiting for live feed and enough historical volatility…</div></div>
+    <div id="learningReview" class="learning-review">No model has passed chronological validation yet. Forecasts are for Coinbase price direction, not Kalshi market settlement.</div>
+    <details class="learn-audit"><summary>Inspect saved observations and their future labels</summary><div id="learningHistory" class="learning-history">Open to inspect collected samples.</div></details>
+    <div class="scalp-disclaimer">Model scores are <strong>not calibrated probabilities</strong>. Validation uses later time blocks and independent per-window scoring, but passing does not establish a profitable Kalshi entry. For exact scalps, compare live bid/ask, fees and fillable liquidity. No automatic trading.</div>
+  </section>
+  <section class="main-grid">
+    <div class="panel chart-panel">
+       <div class="panel-header chart-header"><div><div class="eyebrow">PRICE ACTION <span class="dot-divider">/</span> COINBASE USD</div><h2><span id="activeAsset">BTC</span> / USD <span id="chartCurrent" class="current-price">—</span></h2></div><div class="chart-controls"><div id="intervals" class="segmented"><button class="selected" data-int="60">1m</button><button data-int="300">5m</button><button data-int="900">15m</button></div></div></div>
+       <div id="chart" class="chart"><div class="chart-loading">Waiting for historical candles…</div></div>
+       <div id="windowTimeline" class="window-timeline"><div class="window-labels"><span>CONTRACT WINDOW</span><strong id="windowTiming">No target configured</strong></div><div class="window-track"><div id="windowProgress" class="window-progress"></div><i class="window-end"></i></div></div>
+       <div class="chart-foot"><span><i class="legend-dot up-dot"></i>Price candle</span><span><i class="legend-dot target-dot"></i>Market target</span><span>Historical Coinbase candles + partial live bars</span></div>
+    </div>
+    <div class="panel verdict-panel">
+       <div class="panel-header"><div class="eyebrow">ENGINE OUTPUT / PRIORITY</div><h2>Clearest setup</h2></div>
+       <div id="verdictBody" class="verdict-body"><div class="empty-head">Awaiting analysis</div><p>The engine will identify a candidate only when the target, rules, and data are sufficient.</p></div>
+       <div class="disclaimer"><strong>Evidence ≠ probability.</strong> These scores rank supporting signals; they do not indicate win percentage or profitability.</div>
+    </div>
+  </section>
+  <section class="lower-grid">
+    <div class="panel cross-panel"><div class="panel-header"><div><div class="eyebrow">INTERMARKET CONTEXT</div><h2>Cross-asset intelligence</h2></div><span class="secondary-label">Aligned 1m returns • last 60 points</span></div>
+       <div class="cross-tiles"><div><div class="tiny-label">BROAD MARKET / 1M</div><div id="marketBreadth" class="cross-number">—</div></div><div><div class="tiny-label">STRONGEST RELATIVE MOVE</div><div id="relativeLeader" class="cross-number">—</div></div></div>
+       <div class="matrix-wrap"><div class="tiny-label matrix-label">ROLLING CORRELATION MATRIX</div><div id="matrix"></div></div>
+       <div class="fineprint">Pearson correlation uses synchronized completed 1-minute log returns. Blank values mean insufficient samples. Relative strength is 5m return / estimated 5m volatility.</div>
+    </div>
+    <div class="panel details-panel"><div class="panel-header"><div><div class="eyebrow">SELECTED ASSET / MODEL TRANSPARENCY</div><h2 id="detailsTitle">BTC — signal anatomy</h2></div><button id="editMarket" class="outline small">+ Market target</button></div>
+       <div id="selectedReason" class="signal-reason">Waiting for enough market data.</div><div class="details-metrics" id="metrics"></div>
+       <div class="evidence-split"><div><div class="tiny-label positive">SUPPORTING SIGNALS</div><div id="supporting" class="evidence-items"></div></div><div><div class="tiny-label muted-red">UNCERTAINTY & CONFLICTS</div><div id="conflicting" class="evidence-items"></div></div></div>
+       <div id="marketSummary" class="market-summary"></div>
+    </div>
+  </section>
+  <section class="panel history-panel"><div class="panel-header"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recorded predictions</h2></div><div class="history-actions"><button id="historyTab" class="tab active">History</button><button id="evaluationTab" class="tab">Evaluation</button><button id="refreshHistory" class="ghost small">↻ Refresh</button></div></div>
+    <div id="historyContent" class="table-scroll"><div class="no-history">Predictions are stored after a real market target is configured.</div></div>
+    <div id="evaluationContent" hidden></div>
+  </section>
+  <footer><span>QUARTER / Research tool only • no execution, wallets, or trading credentials.</span><span>Market feed is not a verified Kalshi settlement oracle.</span><a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">Charts by TradingView</a></footer>
+</main></div>
+<div id="modalBackdrop" class="backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-top"><div><div class="eyebrow">MARKET CONTEXT</div><h2 id="modalTitle">Configure an exact target</h2></div><button class="icon-button" id="closeModal" aria-label="Close">✕</button></div>
+    <p class="modal-intro">Paste a Kalshi market ticker to load public contract details. For 15-minute CF Benchmarks markets, YES typically compares two 60-second index averages, not a single Coinbase price. <strong>Imported times and settlement rules must be reviewed.</strong></p>
+    <div class="lookup-row"><input id="lookupTicker" placeholder="Kalshi market ticker (optional)" maxlength="120"><button id="lookupButton" class="outline">Look up</button><button id="discoverButton" class="outline">Discover</button></div>
+    <div id="lookupResult" class="lookup-result" hidden></div>
+    <form id="marketForm" class="market-form"><div class="form-grid">
+      <label>Asset<select name="asset" id="m_asset"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option></select></label>
+      <label>Reference target (USD; leave blank if not published)<input name="target" id="m_target" type="number" step="any" min="0.000000001" placeholder="e.g. 72000.00"></label>
+      <label class="span-2">Market title<input name="title" id="m_title" required maxlength="180" placeholder="Paste the contract's exact outcome title"></label>
+      <label>Start (local time)<input name="start_at" id="m_start" type="datetime-local" required></label>
+      <label>Observation / cutoff (local time)<input name="cutoff_at" id="m_cutoff" type="datetime-local" required></label>
+      <label>Trading close (optional; local time)<input name="trading_close_at" id="m_tradeclose" type="datetime-local"></label>
+      <label>YES comparison<select name="comparator" id="m_comp"><option value="gt">Price &gt; target</option><option value="gte">Price ≥ target</option><option value="lt">Price &lt; target</option><option value="lte">Price ≤ target</option></select></label>
+      <label>Settlement method<select name="settlement_method" id="m_method"><option value="spot">Point-in-time price</option><option value="average">Single averaging window (signals WAIT)</option><option value="paired_averages">Opening/closing 60-second averages (15m; signals WAIT)</option><option value="other">Other formula (signals WAIT)</option></select></label>
+      <label id="avgGroup" hidden class="span-2">Averaging starts (local)<input name="averaging_start_at" id="m_avg" type="datetime-local"></label>
+      <label class="span-2">Official settlement source<input name="settlement_source" id="m_settle" required placeholder="e.g. CF Benchmarks — NOT Coinbase"></label>
+      <label>Kalshi market ticker (optional)<input name="market_ticker" id="m_ticker" maxlength="120"></label>
+      <label>Kalshi URL (optional)<input name="market_url" id="m_url" type="url" placeholder="https://kalshi.com/markets/..."></label>
+      <label>YES ask (optional, 0–1)<input name="yes_ask" id="m_yesask" type="number" step="0.0001" min="0" max="1"></label>
+      <label>NO ask (optional, 0–1)<input name="no_ask" id="m_noask" type="number" step="0.0001" min="0" max="1"></label>
+      <label class="span-2">Exact contract rules / exclusions (optional)<textarea name="rules" id="m_rules" rows="3" placeholder="Copy settlement source, averaging, tie treatment, observation time, exceptions…"></textarea></label>
+    </div><label class="verify-line"><input type="checkbox" id="m_auto"><span>Automatically track the next contract in this Kalshi series. Reference targets are never copied between 15-minute windows. Spot rules are carried only after strict checks; paired averages always require fresh official reference data.</span></label><label class="verify-line"><input type="checkbox" id="m_feedmatch"><span>The contract's official settlement reference is exactly this Coinbase Exchange USD feed (rare; leave unchecked unless verified).</span></label>
+    <label class="verify-line"><input type="checkbox" id="m_verified"><span>I have checked the contract’s target, comparison, observation time, and settlement source. This is my confirmation, not automatic verification by the application.</span></label>
+    <div id="formMessage" class="form-message"></div><div class="modal-actions"><button type="button" id="deleteMarket" class="danger">Remove target</button><div class="modal-right"><button type="button" id="cancelMarket" class="ghost">Cancel</button><button type="submit" class="primary">Save market context</button></div></div></form>
+  </div></div>
+<div id="settingsBackdrop" class="backdrop" hidden><div class="modal settings-modal" role="dialog" aria-modal="true"><div class="modal-top"><div><div class="eyebrow">MODEL PREFERENCES</div><h2>Analysis settings</h2></div><button id="settingsClose" class="icon-button">✕</button></div>
+    <form id="settingsForm" class="market-form"><label>Minimum evidence strength <span id="thresholdText">48</span>/100<input type="range" id="s_threshold" min="0" max="100" value="48"></label><label>Minimum seconds before cutoff<input type="number" id="s_time" min="0" max="300" value="20"></label><label>Stale-feed threshold (seconds)<input type="number" id="s_stale" min="1" max="120" step="1" value="8"></label><label>Alert cooldown (seconds)<input type="number" id="s_cooldown" min="0" max="3600" value="60"></label>
+    <label class="verify-line"><input id="s_sound" type="checkbox"> <span>Play a subtle sound for a qualifying alert</span></label>
+    <label class="verify-line"><input id="s_quiet" type="checkbox"> <span>Quiet mode (suppress all signal alerts)</span></label>
+    <div><div class="tiny-label">ALERT ASSETS</div><div class="alert-assets"><label><input type="checkbox" id="s_btc" checked> BTC</label><label><input type="checkbox" id="s_eth" checked> ETH</label><label><input type="checkbox" id="s_sol" checked> SOL</label><label><input type="checkbox" id="s_xrp" checked> XRP</label></div></div>
+    <p class="fineprint">Server-side settings reset after restart. Tight signals may be unavailable even when the evidence score is high. Demo and replay modes are selected in your .env file.</p><button class="primary" type="submit">Save signal settings</button></form>
+  </div></div>
+<div id="toast" role="status" class="toast" hidden></div>
+</body></html>
